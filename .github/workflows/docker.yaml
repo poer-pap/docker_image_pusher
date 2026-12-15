@@ -42,6 +42,16 @@ jobs:
     - name: Restart docker
       run: sudo service docker restart
 
+    - name: Check Docker storage
+      run: |
+        docker version
+        docker info --format '{{.DriverStatus}}'
+        docker info --format '{{.DockerRootDir}}'
+        df -hT
+        df -i
+        df -h /home/runner /var/lib/docker
+        sudo du -sh /var/lib/containerd 2>/dev/null || true
+
     - name: Free up disk space complete
       run: |
         echo "Free up disk space complete"
@@ -147,8 +157,11 @@ jobs:
             echo "=============================================================================="
             df -hT
             echo "=============================================================================="
-            docker rmi $image
-            docker rmi $new_image
+            docker rmi "$new_image" || true
+            docker rmi "$image" || true
+            docker image prune -af
+            docker system df
+            df -hT
             echo "磁盘空间清理完毕"
             echo "=============================================================================="
             df -hT
